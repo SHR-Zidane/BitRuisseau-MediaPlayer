@@ -3,6 +3,7 @@ Durée (min)	Tâche
 30 Prise de connaissance du Cahier des charges et du Project Handbook
 15 Initialisation du repo
 15 Acceptation du cdc et signature
-30 Confection de la maquette 
+30 Confection de la maquette
 60 Rédaction de des 3 user stories
 45 Rédaction des objectifs produit et pédagogique
+20 Rédaction de l'analyse fonctionnelle en utilisant gistodoc
