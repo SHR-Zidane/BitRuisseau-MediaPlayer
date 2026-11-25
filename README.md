@@ -33,7 +33,7 @@ Afin de ne pas avoir à reconfigurer l'application à chaque ouverture et de ret
 
 Critères d'acceptation :
 
-- [ ] Lors du tout premier lancement, un écran d'accueil ou un assistant guide l'utilisateur pour initialiser l'application.
+- [ ] Lors du tout premier lancement, un écran d'accueil guide l'utilisateur pour initialiser l'application.
 
 - [ ] Lors des redémarrages suivants, l'application charge directement la dernière configuration enregistrée sans étapes superflues.
 
@@ -47,7 +47,7 @@ En tant qu' utilisateur,
 
 Je veux pouvoir définir initialement et modifier à tout moment le ou les emplacements de mes dossiers de contenus locaux,
 
-Afin de indiquer à l'application où trouver mes fichiers audio et vidéo sur mon disque.
+Afin de indiquer à l'application où trouver mes fichiers audio sur mon disque.
 
 Critères d'acceptation :
 
@@ -63,7 +63,7 @@ Critères d'acceptation :
 
 En tant qu'utilisateur,
 
-Je veux consulter la liste des fichiers multimédias présents dans mes dossiers locaux avec leurs métadonnées détaillées,
+Je veux consulter la liste des fichiers musicaux présents dans mes dossiers locaux avec leurs métadonnées détaillées,
 
 Afin de pouvoir identifier, trier et choisir facilement un média à écouter ou visionner.
 
@@ -77,3 +77,67 @@ La Durée
 La Taille du fichier
 
 ---
+
+## #4 — US #4 - Lecture d’un média local
+
+En tant qu’utilisateur,
+
+Je veux lancer, mettre en pause, avancer/reculer dans la lecture et régler le volume d’un fichier audio local,
+
+Afin de profiter de mes musiques depuis l’application.
+
+Critères d’acceptation :
+
+- [ ] Un double clic sur une musique lance sa lecture.
+- [ ] Les contrôles de base (lecture/pause, barre de progression/curseur, volume, musique suivante/précédente) fonctionnent sans faire planter l’appli.
+- [ ] Si un fichier est manquant, corrompu ou dans un format non supporté, un message d’erreur clair s’affiche.
+
+---
+
+## #5 — US #5 - Voir les autres auditeurs / sources musicales disponibles
+
+En tant qu’utilisateur,
+
+Je veux voir la liste des autres utilisateurs/pairs disponibles sur le réseau qui partagent de la musique
+
+Afin de savoir quelles collections musicales sont accessibles.
+
+Critères d’acceptation :
+
+- [ ] La vue dédiée affiche des pairs.
+- [ ] La liste s'actualise quand un pair arrive ou quitte le réseau..
+- [ ] Si aucun pair n'est disponible, l'interface l'indique clairement.
+
+---
+
+## #6 — US #6 - Consulter les morceaux d'un pair distant
+
+En tant qu’utilisateur,
+
+Je veux parcourir la liste des morceaux partagés par un pair distant,
+
+Afin de découvrir ses sons et choisir ceux que je veux récupérer.
+
+Critères d’acceptation :
+
+- [ ] Sélectionner un pair affiche les morceaux qu'il partage (avec leurs infos utiles comme le titre, l'artiste, la durée, etc.).
+- [ ] Si le pair se déconnecte en cours de consultation, un message clair informe l'utilisateur.
+
+---
+
+## #7 — US #7 - Importer un morceau distant pour écoute hors ligne
+
+En tant qu’utilisateur,
+
+Je veux importer un morceau depuis un pair distant vers mes dossiers musicaux locaux,
+
+Afin de pouvoir l'écouter même si l'autre utilisateur coupe sa session ou n'est plus sur le réseau.
+
+Critères d'acceptation :
+
+- [ ] Une action permet d'importer un morceau distant vers un dossier musical local.
+- [ ] L'état de l'importation (en cours, réussi ou échoué) est visible.
+- [ ] Le morceau importé s'ajoute à la liste locale et reste écoutable hors ligne.
+
+---
+
