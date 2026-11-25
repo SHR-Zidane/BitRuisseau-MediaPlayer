@@ -10,7 +10,7 @@
   * Importer des médias distants en local pour une écoute hors ligne.
 
 **Objectif Pédagogique** : 
-  * Code C# structuré, commenté et testé (unitaires et manuels).
+  * Code structuré, commenté et testé (unitaires et manuels).
   * Analyses UX/UI pour les modes *Standalone* et *Connecté*.
   * Suivi rigoureux (GitHub, Marketplace, journal de travail).
   * Travail d'équipe
