@@ -7,3 +7,10 @@ Durée (min)	Tâche
 60 Rédaction de des 3 user stories
 45 Rédaction des objectifs produit et pédagogique
 20 Rédaction de l'analyse fonctionnelle en utilisant gistodoc
+-- Mercredi 25 Novembre 2026 -- Total: 155min
+20 Correction d'un bug sur le backOffice par rapport au traitement du temps
+30 Mise en place de la fonctionnalité d'envoi de log au serveur de log quand la boulangerie ouvre ou ferme 
+30 Recherche et ajout de 5 objectifs pédagogiques demandés
+20 Mise à jour du jdt
+45 Conception de 2 User Stories 4 et 5
+30 J'ai commencé à penser en quoi j'allais faire l'application(langage&framework)
