@@ -13,6 +13,11 @@
   * Code C# structuré, commenté et testé (unitaires et manuels).
   * Analyses UX/UI pour les modes *Standalone* et *Connecté*.
   * Suivi rigoureux (GitHub, Marketplace, journal de travail).
+  * Travail d'équipe
+  * Concevoir des livraisons qui suivent la structure demandée
+  * Trouver un bon équilibre sur l'utilisation de l'IA
+  * Analyse fonctionnelle en tant que user story
+  * Tenir un journal de travail
 
 ### Analyse fonctionnelle
 
