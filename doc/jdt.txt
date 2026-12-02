@@ -14,3 +14,12 @@ Durée (min)	Tâche
 20 Mise à jour du jdt
 45 Conception de 2 User Stories 4 et 5
 30 J'ai commencé à penser en quoi j'allais faire l'application(langage&framework)
+-- Mercredi 2 Décembre 2026 -- Total: 170min
+20 Lecture des commentaires du prof sur les issues des US 1, 2 et 3
+40 Création de 5 maquettes avec l'aide de l'IA (premier lancement, erreur au démarrage, paramètres, bibliothèque, pairs) et ajout au repo
+45 Réécriture des critères d'acceptation des 7 US du point de vue utilisateur et mise à jour des issues avec les maquettes
+15 Mise à jour de l'analyse fonctionnelle du README à partir des issues
+5 Commit et push des maquettes et du README
+5 Mise à jour du jdt
+25 Commencement d'une base de code Electron pour le standalone (US 1 à 3) à l'aide de l'IA. J'ai demandé un code le plus simple possible avec des TODO laissés à certains endroits (taille en Mo, tri inversé, dossier introuvable) pour que j'écrive moi-même une partie du code et que je me l'approprie. Je ne commit pas encore ce code car je ne suis pas encore en mesure de l'expliquer [WIP]
+15 Lecture du code généré [WIP]
