@@ -11,10 +11,6 @@ function formatDuration(seconds) {
 
 // Transforme une taille en octets en texte lisible. Exemple : 9017754 -> "8,6 Mo"
 function formatSize(bytes) {
-  // TODO 1 (facile) : retourner la taille en Mo avec une décimale et une virgule.
-  //   - 1 Mo = 1024 * 1024 octets
-  //   - toFixed(1) garde une décimale, replace('.', ',') met la virgule
-  //   - un test t'attend dans tests/helpers.test.js : enlève son "todo" pour l'activer
   const Mo = 1024 * 1024;
   bytes = (bytes / Mo).toFixed(1).replace('.', ',');
   return bytes + ' Mo';

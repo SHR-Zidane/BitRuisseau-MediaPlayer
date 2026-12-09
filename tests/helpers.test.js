@@ -15,8 +15,6 @@ test('formatDuration arrondit à la seconde', () => {
   assert.strictEqual(formatDuration(59.6), '1:00');
 });
 
-// TODO 1 : ce test décrit ce que formatSize doit retourner.
-// Une fois la fonction écrite, enlève { todo: true } pour qu'il compte vraiment.
 test('formatSize affiche la taille en Mo avec une virgule', () => {
   assert.strictEqual(formatSize(1024 * 1024), '1,0 Mo');
   assert.strictEqual(formatSize(9017754), '8,6 Mo');
