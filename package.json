@@ -1,0 +1,17 @@
+{
+  "name": "bitruisseau",
+  "version": "0.1.0",
+  "description": "Médiathèque audio partagée en P2P - partie standalone",
+  "main": "src/main.js",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test"
+  },
+  "license": "MIT",
+  "devDependencies": {
+    "electron": "^45.6.0"
+  },
+  "dependencies": {
+    "music-metadata": "^7.14.0"
+  }
+}

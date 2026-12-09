@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'">
+  <title>bitRuisseau</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header class="box">
+    <b>♪ bitRuisseau</b>
+    <nav id="nav" hidden>
+      <button class="tab" data-view="library">Bibliothèque</button>
+      <button class="tab" data-view="settings">Paramètres</button>
+    </nav>
+  </header>
+
+  <!-- Écran de bienvenue (premier lancement) -->
+  <main id="view-welcome" class="box pad" hidden>
+    <span class="mono">Configuration initiale</span>
+    <h1>Bienvenue dans bitRuisseau</h1>
+    <p class="sub">Indiquez où se trouve votre musique sur cet ordinateur. Vous pourrez modifier ce choix plus tard dans Paramètres.</p>
+    <div class="list-header">
+      <h2>Mes dossiers de musique</h2>
+      <button class="btn add-folder">+ Ajouter un dossier…</button>
+    </div>
+    <div id="welcome-folders" class="box list"></div>
+    <div class="actions">
+      <button id="start" class="btn primary">Commencer →</button>
+    </div>
+  </main>
+
+  <!-- Erreur au démarrage (configuration illisible) -->
+  <main id="view-error" class="overlay" hidden>
+    <div class="box dialog">
+      <span class="mono">⚠ Erreur au démarrage</span>
+      <h1>Impossible de charger vos réglages</h1>
+      <p class="sub">Le fichier de configuration de bitRuisseau est illisible. Vos fichiers musicaux ne sont pas touchés, mais la liste de vos dossiers doit être indiquée à nouveau.</p>
+      <p id="error-detail" class="note path"></p>
+      <div class="actions">
+        <button id="quit" class="btn">Quitter</button>
+        <button id="reconfigure" class="btn primary">Reconfigurer</button>
+      </div>
+    </div>
+  </main>
+
+  <!-- Bibliothèque -->
+  <main id="view-library" class="box pad" hidden>
+    <span class="mono">Bibliothèque locale</span>
+    <h1>Mes morceaux</h1>
+    <p id="library-summary" class="sub"></p>
+    <!-- TODO 4 (bonus) : décommenter ce champ et filtrer la liste dans renderer.js
+    <input id="filter" class="btn" placeholder="Filtrer par titre ou artiste">
+    -->
+    <div class="box list">
+      <table>
+        <thead><tr id="library-head"></tr></thead>
+        <tbody id="library-body"></tbody>
+      </table>
+    </div>
+    <p id="library-empty" class="note" hidden>Aucun morceau trouvé — vérifiez vos dossiers dans Paramètres.</p>
+  </main>
+
+  <!-- Paramètres -->
+  <main id="view-settings" class="box pad" hidden>
+    <span class="mono">Paramètres · Dossiers locaux</span>
+    <h1>Mes dossiers de musique</h1>
+    <p class="sub">bitRuisseau liste les morceaux contenus dans ces dossiers. La bibliothèque se met à jour dès qu'un dossier est ajouté, modifié ou retiré.</p>
+    <div class="actions">
+      <button class="btn primary add-folder">+ Ajouter un dossier…</button>
+    </div>
+    <div id="settings-folders" class="box list"></div>
+    <p id="settings-banner" class="note" hidden></p>
+  </main>
+
+  <script src="helpers.js"></script>
+  <script src="renderer.js"></script>
+</body>
+</html>
