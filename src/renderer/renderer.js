@@ -59,9 +59,12 @@ function renderFolderList(containerId, withModifyButton) {
     row.append(createElement('span', info.path, 'path'));
 
     const right = createElement('span', '', 'row-actions');
-    // TODO 3 (facile) : si le dossier n'existe plus (info.exists vaut false),
-    //   afficher "⚠ Dossier introuvable" à la place du nombre de morceaux.
-    right.append(createElement('span', info.count + ' morceaux', 'mono'));
+    if (info.exists == false) {
+      right.append(createElement('span', "Dossier introuvable", 'mono'));
+    }
+    else {
+      right.append(createElement('span', info.count + ' morceaux', 'mono'));
+    }
 
     if (withModifyButton) {
       const modifyButton = createElement('button', 'Modifier…', 'btn small');
