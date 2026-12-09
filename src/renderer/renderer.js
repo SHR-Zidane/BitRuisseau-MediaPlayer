@@ -7,6 +7,7 @@ const state = {
   folderInfos: [],    // pour chaque dossier : { path, exists, count }
   tracks: [],         // morceaux trouvés
   sortColumn: 'title',
+  sortAscending: true, // true = ordre croissant (▲), false = ordre inversé (▼)
   firstSetup: false,  // true tant que l'écran de bienvenue n'est pas validé
 };
 
@@ -85,14 +86,24 @@ function renderLibrary() {
   const head = document.getElementById('library-head');
   head.replaceChildren();
   for (const column of COLUMNS) {
-    const marker = column.key === state.sortColumn ? ' ▲' : '';
+    let marker = '';
+    if (column.key == state.sortColumn) {
+      if (state.sortAscending == true) {
+        marker = ' ▲';
+      }
+      else {
+        marker = ' ▼';
+      }
+    }
     const cell = createElement('th', column.label + marker, column.number ? 'mono number' : 'mono');
     cell.addEventListener('click', () => {
-      // TODO 2 (moyen) : un second clic sur la même colonne doit inverser l'ordre (▲ devient ▼).
-      //   - ajouter sortAscending: true dans state
-      //   - ici : si la colonne cliquée est déjà state.sortColumn, inverser sortAscending,
-      //     sinon le remettre à true
-      //   - plus bas : appeler .reverse() sur la liste triée quand sortAscending vaut false
+      // Second clic sur la même colonne : on inverse l'ordre. Autre colonne : on repart en croissant.
+      if (column.key == state.sortColumn) {
+        state.sortAscending = !state.sortAscending;
+      }
+      else {
+        state.sortAscending = true;
+      }
       state.sortColumn = column.key;
       renderLibrary();
     });
@@ -101,7 +112,11 @@ function renderLibrary() {
 
   const body = document.getElementById('library-body');
   body.replaceChildren();
-  for (const track of sortTracks(state.tracks, state.sortColumn)) {
+  const sorted = sortTracks(state.tracks, state.sortColumn);
+  if (state.sortAscending == false) {
+    sorted.reverse();
+  }
+  for (const track of sorted) {
     const row = document.createElement('tr');
     row.append(createElement('td', track.title));
     row.append(createElement('td', track.artist));
