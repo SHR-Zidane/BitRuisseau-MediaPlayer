@@ -23,3 +23,12 @@ Durée (min)	Tâche
 5 Mise à jour du jdt
 25 Commencement d'une base de code Electron pour le standalone (US 1 à 3) à l'aide de l'IA. J'ai demandé un code le plus simple possible avec des TODO laissés à certains endroits (taille en Mo, tri inversé, dossier introuvable) pour que j'écrive moi-même une partie du code et que je me l'approprie. Je ne commit pas encore ce code car je ne suis pas encore en mesure de l'expliquer [WIP]
 15 Lecture du code généré [WIP]
+-- Mercredi 9 Décembre 2026 -- Total: 85min
+15 Réalisation du TODO 1 : écriture de la fonction formatSize (taille en Mo avec une décimale et une virgule) et activation de son test unitaire
+5 Commit et push de la base de code Electron (US 1 à 3) avec le TODO 1
+5 Suppression des commentaires du TODO 1 devenus inutiles, commit et push
+10 Réalisation du TODO 3 : affichage de la mention "Dossier introuvable" à la place du nombre de morceaux quand un dossier n'existe plus. Plusieurs essais et corrections après relecture par l'IA (affectation au lieu d'une comparaison, message ajouté au mauvais endroit)
+5 Suppression des commentaires du TODO 3 et commit
+10 Explication par l'IA de la marche à suivre pour le TODO 2 (retenir le sens du tri, l'inverser au clic, changer la flèche, retourner la liste)
+25 Réalisation du TODO 2 : un second clic sur la même colonne inverse l'ordre du tri, relecture du code et commit
+10 Mise à jour du jdt
