@@ -7,6 +7,7 @@ contextBridge.exposeInMainWorld('api', {
   getStartupState: () => ipcRenderer.invoke('get-startup-state'),
   saveFolders: (folders) => ipcRenderer.invoke('save-folders', folders),
   scanFolders: (folders) => ipcRenderer.invoke('scan-folders', folders),
+  getTrackSource: (filePath) => ipcRenderer.invoke('get-track-source', filePath),
   pickFolder: () => ipcRenderer.invoke('pick-folder'),
   quit: () => ipcRenderer.invoke('quit'),
 });

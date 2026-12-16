@@ -2,7 +2,9 @@
 // n'a pas le droit de faire elle-même (lire le disque, ouvrir le sélecteur de dossier...).
 
 const { app, BrowserWindow, dialog, ipcMain } = require('electron');
+const fs = require('fs');
 const path = require('path');
+const { pathToFileURL } = require('url');
 const { loadConfig, saveConfig } = require('./config');
 const { scanFolders } = require('./library');
 
@@ -36,6 +38,15 @@ ipcMain.handle('save-folders', (event, folders) => {
 
 ipcMain.handle('scan-folders', (event, folders) => {
   return scanFolders(folders);
+});
+
+// Prépare la lecture d'un morceau : vérifie que le fichier existe toujours et retourne
+// son adresse "file://..." que la balise <audio> de la page sait lire.
+ipcMain.handle('get-track-source', (event, filePath) => {
+  if (!fs.existsSync(filePath)) {
+    return { found: false };
+  }
+  return { found: true, url: pathToFileURL(filePath).href };
 });
 
 // Ouvre le sélecteur de dossier du système. Retourne le chemin choisi, ou null si annulé.

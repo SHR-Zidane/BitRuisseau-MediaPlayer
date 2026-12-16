@@ -3,7 +3,10 @@
 
 const test = require('node:test');
 const assert = require('node:assert');
-const { formatDuration, formatSize, sortTracks } = require('../src/renderer/helpers');
+const {
+  formatDuration, formatSize, sortTracks,
+  fileNameFromPath, nextIndex, previousIndex, playbackErrorMessage,
+} = require('../src/renderer/helpers');
 
 test('formatDuration affiche les minutes et les secondes sur deux chiffres', () => {
   assert.strictEqual(formatDuration(224), '3:44');
@@ -36,4 +39,30 @@ test('sortTracks ne modifie pas la liste reçue', () => {
   const tracks = [{ title: 'b' }, { title: 'a' }];
   sortTracks(tracks, 'title');
   assert.strictEqual(tracks[0].title, 'b');
+});
+
+test('fileNameFromPath garde seulement le nom du fichier (Windows et macOS)', () => {
+  assert.strictEqual(fileNameFromPath('C:\\Musique\\Rap\\kalash.mp3'), 'kalash.mp3');
+  assert.strictEqual(fileNameFromPath('/Users/moi/Musique/mexico.flac'), 'mexico.flac');
+});
+
+test('nextIndex retourne le morceau suivant, ou -1 à la fin de la file', () => {
+  assert.strictEqual(nextIndex(0, 3), 1);
+  assert.strictEqual(nextIndex(2, 3), -1);
+});
+
+test('previousIndex retourne le morceau précédent, ou -1 au début de la file', () => {
+  assert.strictEqual(previousIndex(2), 1);
+  assert.strictEqual(previousIndex(0), -1);
+});
+
+test('playbackErrorMessage indique la cause puis le nom du fichier', () => {
+  assert.strictEqual(
+    playbackErrorMessage('missing', 'C:\\Musique\\kalash.mp3'),
+    'Lecture impossible : fichier introuvable — kalash.mp3'
+  );
+  assert.strictEqual(
+    playbackErrorMessage('unsupported', '/Musique/abime.wav'),
+    'Lecture impossible : format non supporté — abime.wav'
+  );
 });

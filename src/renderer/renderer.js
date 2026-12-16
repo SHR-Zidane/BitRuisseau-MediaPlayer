@@ -9,7 +9,13 @@ const state = {
   sortColumn: 'title',
   sortAscending: true, // true = ordre croissant (▲), false = ordre inversé (▼)
   firstSetup: false,  // true tant que l'écran de bienvenue n'est pas validé
+  queue: [],          // file d'écoute : les morceaux de la bibliothèque, dans l'ordre affiché au double-clic
+  queueIndex: -1,     // position du morceau en cours dans la file d'écoute (-1 = aucun)
+  isSeeking: false,   // true pendant que l'utilisateur déplace le curseur de progression
 };
+
+// La balise <audio> de l'écran Lecteur : c'est elle qui joue le son.
+const audio = document.getElementById('audio');
 
 const COLUMNS = [
   { key: 'title', label: 'Titre' },
@@ -30,7 +36,7 @@ function createElement(tag, text, className) {
 
 // --- Navigation entre les écrans ---
 
-// Affiche un seul écran : 'welcome', 'error', 'library' ou 'settings'.
+// Affiche un seul écran : 'welcome', 'error', 'library', 'player' ou 'settings'.
 function showView(name) {
   for (const view of document.querySelectorAll('main')) {
     view.hidden = view.id !== 'view-' + name;
@@ -116,8 +122,11 @@ function renderLibrary() {
   if (state.sortAscending == false) {
     sorted.reverse();
   }
-  for (const track of sorted) {
+  for (let i = 0; i < sorted.length; i++) {
+    const track = sorted[i];
     const row = document.createElement('tr');
+    // Double-clic : la liste affichée devient la file d'écoute et le morceau est lancé.
+    row.addEventListener('dblclick', () => startQueue(sorted, i));
     row.append(createElement('td', track.title));
     row.append(createElement('td', track.artist));
     row.append(createElement('td', track.year || '—', 'number'));
@@ -129,6 +138,163 @@ function renderLibrary() {
   document.getElementById('library-summary').textContent =
     state.tracks.length + ' morceaux · ' + state.folders.length + ' dossiers';
   document.getElementById('library-empty').hidden = state.tracks.length > 0;
+}
+
+// --- Lecteur ---
+
+// Remplit la file d'écoute de l'écran Lecteur et surligne le morceau en cours.
+function renderQueue() {
+  const container = document.getElementById('queue-list');
+  container.replaceChildren();
+
+  if (state.queue.length === 0) {
+    container.append(createElement('div', 'La file d\'écoute est vide', 'row sub'));
+    return;
+  }
+
+  for (let i = 0; i < state.queue.length; i++) {
+    const track = state.queue[i];
+    const row = createElement('div', '', 'row');
+    if (i === state.queueIndex) {
+      row.classList.add('current');
+    }
+    row.append(createElement('span', String(i + 1).padStart(2, '0'), 'mono'));
+
+    const names = createElement('span', '');
+    names.append(createElement('div', track.title));
+    names.append(createElement('div', track.artist, 'artist'));
+    row.append(names);
+
+    row.append(createElement('span', formatDuration(track.duration), 'number'));
+    row.addEventListener('dblclick', () => playTrack(i));
+    container.append(row);
+  }
+}
+
+// Affiche le morceau en cours (titre, artiste, durée) et remet la progression à zéro.
+function renderCurrentTrack() {
+  const track = state.queue[state.queueIndex];
+  document.getElementById('player-title').textContent = track.title;
+  document.getElementById('player-artist').textContent = track.artist;
+  showProgress(0, track.duration);
+
+  document.getElementById('player-play').disabled = false;
+  document.getElementById('player-previous').disabled = previousIndex(state.queueIndex) === -1;
+  document.getElementById('player-next').disabled = nextIndex(state.queueIndex, state.queue.length) === -1;
+  renderQueue();
+}
+
+// Met à jour le curseur de progression, le temps écoulé et la durée totale (en secondes).
+function showProgress(elapsed, total) {
+  const progress = document.getElementById('player-progress');
+  progress.max = Math.floor(total);
+  if (!state.isSeeking) {
+    progress.value = elapsed;
+  }
+  document.getElementById('player-elapsed').textContent = formatDuration(Math.floor(elapsed));
+  document.getElementById('player-total').textContent = formatDuration(total);
+}
+
+// Le bouton central affiche "pause" pendant la lecture et "lecture" sinon.
+function renderPlayButton() {
+  const button = document.getElementById('player-play');
+  if (audio.paused) {
+    button.textContent = '▶';
+    button.title = 'lecture';
+  } else {
+    button.textContent = '❚❚';
+    button.title = 'pause';
+  }
+  button.setAttribute('aria-label', button.title);
+}
+
+// Durée du morceau en cours : celle donnée par la balise <audio> si elle la connaît,
+// sinon celle lue dans les métadonnées lors du scan.
+function currentDuration() {
+  if (Number.isFinite(audio.duration)) {
+    return audio.duration;
+  }
+  return state.queue[state.queueIndex].duration;
+}
+
+// Arrête complètement le son (la balise <audio> n'a plus de fichier).
+function stopAudio() {
+  audio.pause();
+  audio.removeAttribute('src');
+  audio.load();
+  renderPlayButton();
+}
+
+// Affiche "Lecture impossible : ..." et arrête la lecture. L'application reste utilisable.
+function showPlaybackError(reason) {
+  const track = state.queue[state.queueIndex];
+  stopAudio();
+  const message = document.getElementById('player-error');
+  message.textContent = playbackErrorMessage(reason, track.path);
+  message.hidden = false;
+}
+
+// Remplace la file d'écoute par une liste de morceaux et lance celui à la position "index".
+function startQueue(tracks, index) {
+  state.queue = [...tracks];
+  showView('player');
+  playTrack(index);
+}
+
+// Lance la lecture du morceau à la position "index" de la file d'écoute.
+async function playTrack(index) {
+  state.queueIndex = index;
+  const track = state.queue[index];
+  document.getElementById('player-error').hidden = true;
+  stopAudio(); // coupe le morceau précédent
+  renderCurrentTrack();
+
+  const source = await window.api.getTrackSource(track.path);
+  // Si un autre morceau a été demandé entre-temps (clics rapides sur "suivant"), on abandonne celui-ci.
+  if (state.queueIndex !== index) {
+    return;
+  }
+  if (!source.found) {
+    showPlaybackError('missing');
+    return;
+  }
+
+  audio.src = source.url;
+  try {
+    await audio.play();
+  } catch (error) {
+    // Format non supporté ou fichier corrompu : l'événement "error" de la balise <audio>
+    // affiche le message (voir plus bas). Ici on évite seulement une erreur dans la console.
+  }
+}
+
+// Bouton central : met en pause ou reprend la lecture.
+function togglePlay() {
+  if (state.queueIndex === -1) {
+    return;
+  }
+  // Plus de fichier chargé (après une erreur) : on retente de lancer le morceau.
+  if (!audio.getAttribute('src')) {
+    playTrack(state.queueIndex);
+  } else if (audio.paused) {
+    audio.play();
+  } else {
+    audio.pause();
+  }
+}
+
+function playNext() {
+  const index = nextIndex(state.queueIndex, state.queue.length);
+  if (index !== -1) {
+    playTrack(index);
+  }
+}
+
+function playPrevious() {
+  const index = previousIndex(state.queueIndex);
+  if (index !== -1) {
+    playTrack(index);
+  }
 }
 
 // Relit les dossiers sur le disque puis met à jour tous les écrans.
@@ -222,7 +388,48 @@ document.getElementById('start').addEventListener('click', async () => {
   showView('library');
 });
 
+// Lecteur : boutons et curseurs
+document.getElementById('player-play').addEventListener('click', togglePlay);
+document.getElementById('player-next').addEventListener('click', playNext);
+document.getElementById('player-previous').addEventListener('click', playPrevious);
+
+const progressSlider = document.getElementById('player-progress');
+// Pendant le déplacement du curseur, on affiche la position visée sans toucher au son...
+progressSlider.addEventListener('input', () => {
+  state.isSeeking = true;
+  document.getElementById('player-elapsed').textContent = formatDuration(Number(progressSlider.value));
+});
+// ...et quand le curseur est relâché, la lecture reprend à cet endroit.
+progressSlider.addEventListener('change', () => {
+  state.isSeeking = false;
+  if (audio.getAttribute('src')) {
+    audio.currentTime = Number(progressSlider.value);
+  }
+});
+
+const volumeSlider = document.getElementById('player-volume');
+volumeSlider.addEventListener('input', () => {
+  audio.volume = Number(volumeSlider.value); // 0 = muet, 1 = volume maximum
+});
+
+// Événements envoyés par la balise <audio>
+audio.addEventListener('play', renderPlayButton);
+audio.addEventListener('pause', renderPlayButton);
+audio.addEventListener('loadedmetadata', () => showProgress(audio.currentTime, currentDuration()));
+audio.addEventListener('timeupdate', () => showProgress(audio.currentTime, currentDuration()));
+audio.addEventListener('ended', playNext);
+audio.addEventListener('error', () => {
+  // Une balise vidée par stopAudio() ne doit pas afficher d'erreur.
+  if (audio.getAttribute('src')) {
+    showPlaybackError('unsupported');
+  }
+});
+
 document.getElementById('reconfigure').addEventListener('click', startFirstSetup);
 document.getElementById('quit').addEventListener('click', () => window.api.quit());
 
+for (const id of ['player-play', 'player-previous', 'player-next']) {
+  document.getElementById(id).disabled = true; // rien à lire tant qu'aucun morceau n'est choisi
+}
+renderQueue();
 init();

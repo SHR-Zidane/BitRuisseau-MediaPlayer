@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; media-src 'self' file:">
   <title>bitRuisseau</title>
   <link rel="stylesheet" href="style.css">
 </head>
@@ -12,6 +12,7 @@
     <b>♪ bitRuisseau</b>
     <nav id="nav" hidden>
       <button class="tab" data-view="library">Bibliothèque</button>
+      <button class="tab" data-view="player">Lecteur</button>
       <button class="tab" data-view="settings">Paramètres</button>
     </nav>
   </header>
@@ -60,6 +61,48 @@
       </table>
     </div>
     <p id="library-empty" class="note" hidden>Aucun morceau trouvé — vérifiez vos dossiers dans Paramètres.</p>
+  </main>
+
+  <!-- Lecteur -->
+  <main id="view-player" class="box" hidden>
+    <div class="player-top">
+      <div class="cover">
+        <div class="cover-art"><span class="cover-note">♪</span><span class="mono">Pochette d'album</span></div>
+      </div>
+
+      <div class="player-controls">
+        <span class="mono">Lecture en cours</span>
+        <h1 id="player-title">Aucun morceau</h1>
+        <p id="player-artist" class="sub">Double-cliquez sur un morceau dans la Bibliothèque pour l'écouter.</p>
+
+        <input id="player-progress" class="slider" type="range" min="0" max="0" step="1" value="0">
+        <div class="times mono">
+          <span id="player-elapsed">0:00</span>
+          <span id="player-total">0:00</span>
+        </div>
+
+        <div class="transport">
+          <button id="player-previous" class="btn square" title="précédent" aria-label="précédent">⏮︎</button>
+          <button id="player-play" class="btn primary square big" title="lecture" aria-label="lecture">▶</button>
+          <button id="player-next" class="btn square" title="suivant" aria-label="suivant">⏭︎</button>
+        </div>
+
+        <div class="volume">
+          <span aria-hidden="true">🔈︎</span>
+          <input id="player-volume" class="slider" type="range" min="0" max="1" step="0.01" value="1" aria-label="volume">
+        </div>
+
+        <p id="player-error" class="note error" hidden></p>
+      </div>
+    </div>
+
+    <div class="queue">
+      <h2>File d'écoute</h2>
+      <div id="queue-list" class="box list"></div>
+    </div>
+
+    <!-- Le son est joué par cette balise ; elle n'est pas affichée. -->
+    <audio id="audio"></audio>
   </main>
 
   <!-- Paramètres -->

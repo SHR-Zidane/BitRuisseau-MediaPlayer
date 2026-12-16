@@ -60,3 +60,29 @@ th.number { font: 11px Consolas, Menlo, monospace; }
 .overlay { background: #d9d9d2; border: 1px solid #161616; padding: 100px 0; display: flex; justify-content: center; }
 .dialog { width: 560px; padding: 32px; }
 .dialog h1 { font-size: 24px; }
+
+/* --- Lecteur --- */
+
+.player-top { display: flex; border-bottom: 1px solid #161616; }
+.cover { width: 45%; padding: 24px; border-right: 1px solid #161616; }
+.cover-art { aspect-ratio: 1; background: #edede8; border: 1px solid #161616; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; }
+.cover-note { font-size: 40px; color: #6b6b63; }
+.player-controls { flex: 1; padding: 32px; display: flex; flex-direction: column; }
+.player-controls h1 { margin-top: 24px; }
+
+.slider { width: 100%; accent-color: #161616; cursor: pointer; }
+#player-progress { margin-top: 32px; }
+.times { display: flex; justify-content: space-between; margin-top: 4px; }
+
+.transport { display: flex; justify-content: center; align-items: center; gap: 16px; margin: 24px 0; }
+.btn.square { width: 40px; height: 40px; padding: 0; font-size: 16px; }
+.btn.square.big { width: 56px; height: 56px; font-size: 20px; }
+
+.volume { display: flex; align-items: center; gap: 12px; padding-top: 20px; border-top: 1px solid #161616; margin-top: auto; }
+.note.error { border-color: #161616; color: #161616; }
+
+.queue { padding: 24px; }
+.queue .row { cursor: pointer; justify-content: flex-start; gap: 24px; }
+.queue .row.current { background: #edede8; }
+.queue .row .number { margin-left: auto; }
+.queue .artist { color: #6b6b63; font-size: 12px; }

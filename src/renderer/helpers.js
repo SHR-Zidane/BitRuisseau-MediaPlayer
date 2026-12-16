@@ -29,8 +29,44 @@ function sortTracks(tracks, column) {
   return sorted;
 }
 
+// Retourne le nom du fichier à la fin d'un chemin (séparateurs Windows "\" ou macOS/Linux "/").
+// Exemple : "C:\Musique\kalash.mp3" -> "kalash.mp3"
+function fileNameFromPath(filePath) {
+  const parts = filePath.split(/[\\/]/);
+  return parts[parts.length - 1];
+}
+
+// Position du morceau suivant dans la file d'écoute, ou -1 s'il n'y en a pas.
+function nextIndex(index, queueLength) {
+  if (index + 1 < queueLength) {
+    return index + 1;
+  }
+  return -1;
+}
+
+// Position du morceau précédent dans la file d'écoute, ou -1 s'il n'y en a pas.
+function previousIndex(index) {
+  if (index > 0) {
+    return index - 1;
+  }
+  return -1;
+}
+
+// Message affiché quand un morceau ne peut pas être lu.
+// reason vaut 'missing' (fichier introuvable) ou 'unsupported' (fichier corrompu ou format non supporté).
+function playbackErrorMessage(reason, filePath) {
+  let cause = 'format non supporté';
+  if (reason === 'missing') {
+    cause = 'fichier introuvable';
+  }
+  return 'Lecture impossible : ' + cause + ' — ' + fileNameFromPath(filePath);
+}
+
 // Ce fichier est chargé par la page (balise <script>) et par les tests (require).
 // "module" n'existe que dans le second cas.
 if (typeof module !== 'undefined') {
-  module.exports = { formatDuration, formatSize, sortTracks };
+  module.exports = {
+    formatDuration, formatSize, sortTracks,
+    fileNameFromPath, nextIndex, previousIndex, playbackErrorMessage,
+  };
 }
