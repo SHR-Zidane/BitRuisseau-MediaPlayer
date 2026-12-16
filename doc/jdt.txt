@@ -32,3 +32,10 @@ Durée (min)	Tâche
 10 Explication par l'IA de la marche à suivre pour le TODO 2 (retenir le sens du tri, l'inverser au clic, changer la flèche, retourner la liste)
 25 Réalisation du TODO 2 : un second clic sur la même colonne inverse l'ordre du tri, relecture du code et commit
 10 Mise à jour du jdt
+-- Mercredi 16 Décembre 2026 -- Total: 115min
+10 Daily Scrum
+35 Rédaction/Amélioration de User Stories
+30 réunion de crise
+20 Implémentation du lecteur 
+10 Création d'autres maquettes
+10 rédaction jdt
