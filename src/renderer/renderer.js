@@ -13,6 +13,7 @@ const state = {
   queueIndex: -1,     // position du morceau en cours dans la file d'écoute (-1 = aucun)
   peers: [],          // pairs en ligne : { id, name, tracks }
   viewedPeer: null,   // pair dont on consulte les morceaux (gardé même s'il se déconnecte)
+  imports: new Map(), // imports demandés : identifiant -> { status: 'running', 'done' ou 'failed', percent, error }
   isSeeking: false,   // true pendant que l'utilisateur déplace le curseur de progression
 };
 
@@ -324,6 +325,68 @@ function renderPeerList() {
   }
 }
 
+// Identifiant d'un import : un morceau précis chez un pair précis.
+function importIdOf(peer, track) {
+  return [peer.id, track.hash, track.fileName, track.size].join('|');
+}
+
+// Vrai si un fichier de même nom et de même taille est déjà dans la bibliothèque.
+function isInLibrary(track) {
+  return state.tracks.some((local) =>
+    local.size === track.size && fileNameFromPath(local.path) === track.fileName);
+}
+
+// Remplit la case "Import" d'un morceau : bouton, progression, "Importé" ou "Échec".
+function renderImportCell(cell, peer, track) {
+  const current = state.imports.get(importIdOf(peer, track));
+  const isOnline = state.peers.some((other) => other.id === peer.id);
+  cell.replaceChildren();
+
+  if (current && current.status === 'running') {
+    const bar = document.createElement('progress');
+    bar.max = 100;
+    bar.value = current.percent;
+    cell.append(bar, current.percent + ' %');
+  } else if ((current && current.status === 'done') || isInLibrary(track)) {
+    cell.append('✓ Importé');
+  } else {
+    const failed = current && current.status === 'failed';
+    const button = createElement('button', failed ? 'Réessayer' : '↓ Importer', failed ? 'link' : 'btn small');
+    button.disabled = !isOnline;
+    button.addEventListener('click', () => importTrack(peer, track));
+    if (failed) {
+      const label = createElement('span', '× Échec · ');
+      label.title = current.error; // la raison s'affiche au survol
+      cell.append(label);
+    }
+    cell.append(button);
+  }
+}
+
+// Met à jour la case d'un seul import, si son pair est affiché. On ne redessine pas tout le tableau :
+// un clic en cours sur une autre ligne serait perdu.
+function updateImport(importId, values) {
+  state.imports.set(importId, { ...state.imports.get(importId), ...values });
+  const peer = state.viewedPeer;
+  const index = peer ? peer.tracks.findIndex((track) => importIdOf(peer, track) === importId) : -1;
+  if (index !== -1) {
+    renderImportCell(document.getElementById('peer-body').rows[index].lastChild, peer, peer.tracks[index]);
+  }
+}
+
+// Importe un morceau d'un pair, puis relit les dossiers pour qu'il apparaisse dans la bibliothèque.
+async function importTrack(peer, track) {
+  const importId = importIdOf(peer, track);
+  updateImport(importId, { status: 'running', percent: 0 });
+  try {
+    await window.api.importTrack(importId, peer.id, track);
+    await refresh();
+    updateImport(importId, { status: 'done' });
+  } catch (error) {
+    updateImport(importId, { status: 'failed', error: error.message });
+  }
+}
+
 // Affiche les morceaux du pair choisi. S'il est parti, le tableau est grisé.
 function renderPeerCatalogue() {
   const peer = state.viewedPeer;
@@ -342,6 +405,9 @@ function renderPeerCatalogue() {
     row.append(createElement('td', track.artist));
     row.append(createElement('td', formatDuration(track.duration), 'number'));
     row.append(createElement('td', formatSize(track.size), 'number'));
+    const importCell = createElement('td', '', 'number');
+    renderImportCell(importCell, peer, track);
+    row.append(importCell);
     body.append(row);
   }
 
@@ -515,6 +581,7 @@ for (const id of ['player-play', 'player-previous', 'player-next']) {
   document.getElementById(id).disabled = true; // rien à lire tant qu'aucun morceau n'est choisi
 }
 window.api.onPeersChanged(updatePeers);
+window.api.onImportProgress((importId, percent) => updateImport(importId, { percent: percent }));
 renderQueue();
 renderPeers();
 init();

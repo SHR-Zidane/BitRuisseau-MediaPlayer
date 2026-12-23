@@ -1,4 +1,4 @@
-// Partie réseau (US 5 et 6) : découvrir les autres pairs et échanger les catalogues de morceaux.
+// Partie réseau (US 5 à 7) : découvrir les autres pairs, échanger les catalogues et les morceaux.
 // - mDNS : trouve les autres applications présentes sur le réseau local
 // - QUIC : transporte les échanges (chiffrés)
 // - Protobuf : format des messages, décrit dans music.proto (le fichier commun au groupe)
@@ -9,6 +9,7 @@ const os = require('os');
 const path = require('path');
 const multicastDns = require('multicast-dns');
 const protobuf = require('protobufjs');
+const { readChunk } = require('./transfer');
 
 // keepCase garde les noms du fichier .proto (search_request et non searchRequest).
 const proto = new protobuf.Root().loadSync(path.join(__dirname, 'music.proto'), { keepCase: true });
@@ -19,12 +20,14 @@ const Response = proto.lookupType('music.v1.Response');
 const PROTOCOL = '/bitruisseau/1.0.0';
 const REFRESH_DELAY = 3000;    // pause entre deux demandes de catalogue (ms)
 const ANSWER_TIMEOUT = 3000;   // sans réponse après ce délai, le pair est considéré comme parti (ms)
+const CHUNK_TIMEOUT = 10000;   // sans réponse après ce délai, l'import d'un morceau échoue (ms)
 const DISCOVERY_DELAY = 5000;  // intervalle entre deux recherches de pairs (ms)
 const MAX_MESSAGE_SIZE = 10 * 1024 * 1024; // protège contre un message démesuré (octets)
 
 // Prépare un morceau pour l'envoi. Seul le nom du fichier est partagé, jamais son chemin complet.
 function trackToSong(track) {
   return {
+    hash: track.hash || '', // vide tant que l'empreinte n'est pas calculée
     title: track.title,
     artist: track.artist,
     length_secs: Math.round(track.duration),
@@ -40,7 +43,18 @@ function songToTrack(song) {
     artist: String(song.artist || 'Artiste inconnu'),
     duration: Number(song.length_secs) || 0,
     size: Number(song.size_bytes) || 0,
+    fileName: String(song.file_name || ''),
+    hash: String(song.hash || ''),
   };
+}
+
+// Retrouve dans notre catalogue le morceau demandé par un pair : par son empreinte, sinon par son nom et sa taille.
+// On ne lit jamais un chemin reçu : seuls les morceaux partagés peuvent être envoyés.
+function findTrack(tracks, song) {
+  if (song.hash) {
+    return tracks.find((track) => track.hash === song.hash);
+  }
+  return tracks.find((track) => path.basename(track.path) === song.file_name && track.size === song.size_bytes);
 }
 
 // Retourne l'adresse IPv4 de la carte qui mène au réseau, ou null si elle est introuvable.
@@ -77,7 +91,8 @@ function sameNetworkFirst(localAddress) {
 // - getTracks      : fonction qui retourne les morceaux à partager
 // - onPeersChanged : fonction appelée avec la liste des pairs [{ id, name, tracks }] quand elle change
 // - serviceTag     : nom de l'annonce mDNS (les tests en utilisent un autre pour rester isolés)
-// Retourne { id, stop } : notre identifiant sur le réseau et une fonction qui l'arrête.
+// Retourne { id, download, stop } : notre identifiant sur le réseau, une fonction qui télécharge
+// un morceau et une fonction qui arrête le réseau.
 async function startNetwork({ name, getTracks, onPeersChanged, serviceTag = '_p2p._udp.local' }) {
   // Ces bibliothèques sont des modules ES : on les charge avec import() et non require().
   const { createLibp2p } = await import('libp2p');
@@ -143,31 +158,73 @@ async function startNetwork({ name, getTracks, onPeersChanged, serviceTag = '_p2
     return type.toObject(type.decode(Buffer.concat(parts)), { longs: Number, defaults: true });
   }
 
-  // Un pair nous demande notre catalogue : on lui répond.
+  // Recherche : les morceaux dont le titre ou l'artiste contient le texte demandé.
+  function searchResponse(request) {
+    const query = request.query.toLowerCase();
+    const tracks = getTracks().filter((track) =>
+      (track.title + ' ' + track.artist).toLowerCase().includes(query));
+    return { search_response: { name: name, songs: tracks.map(trackToSong) } };
+  }
+
+  // Téléchargement : un bloc d'un de nos morceaux.
+  async function musicResponse(request) {
+    const track = findTrack(getTracks(), request.song);
+    if (!track) {
+      throw new Error('morceau inconnu');
+    }
+    const chunk = await readChunk(track.path, request.chunk_index);
+    return { music_response: { file_name: path.basename(track.path), data: chunk.data, is_last: chunk.isLast } };
+  }
+
+  // Un pair nous envoie une demande : on lui répond.
   async function answer(stream) {
     try {
       const request = await readMessage(stream, Request);
-      const query = request.search_request.query.toLowerCase();
-      const tracks = getTracks().filter((track) =>
-        (track.title + ' ' + track.artist).toLowerCase().includes(query));
-      await writeMessage(stream, Response, { search_response: { name: name, songs: tracks.map(trackToSong) } });
+      const response = request.music_request
+        ? await musicResponse(request.music_request)
+        : searchResponse(request.search_request);
+      await writeMessage(stream, Response, response);
     } catch (error) {
       stream.abort(error); // demande incompréhensible ou pair parti
     }
   }
 
-  // Demande tout le catalogue d'un pair (recherche vide).
-  async function askCatalogue(id, peerId) {
-    const signal = AbortSignal.timeout(ANSWER_TIMEOUT);
+  // Envoie une demande à un pair et retourne sa réponse.
+  async function ask(peerId, request, timeout) {
+    const signal = AbortSignal.timeout(timeout);
     const stream = await node.dialProtocol(peerId, PROTOCOL, { signal: signal });
     signal.addEventListener('abort', () => stream.abort(new Error('pas de réponse')));
-    await writeMessage(stream, Request, { search_request: {} });
-    const response = await readMessage(stream, Response);
+    await writeMessage(stream, Request, request);
+    return readMessage(stream, Response);
+  }
+
+  // Demande tout le catalogue d'un pair (recherche vide).
+  async function askCatalogue(id, peerId) {
+    const response = await ask(peerId, { search_request: {} }, ANSWER_TIMEOUT);
     return {
       id: id,
       name: response.search_response.name || 'Pair ' + id.slice(-8),
       tracks: response.search_response.songs.map(songToTrack),
     };
+  }
+
+  // Télécharge un morceau d'un pair et donne ses blocs un par un (à lire avec "for await").
+  async function* download(id, track) {
+    const peerId = discovered.get(id);
+    if (!peerId) {
+      throw new Error('pair déconnecté');
+    }
+    const song = { hash: track.hash, title: track.title, artist: track.artist, file_name: track.fileName, size_bytes: track.size };
+    let isLast = false;
+    for (let index = 0; !isLast; index++) {
+      const response = await ask(peerId, { music_request: { song: song, chunk_index: index } }, CHUNK_TIMEOUT);
+      const chunk = response.music_response;
+      if (!chunk || (chunk.data.length === 0 && !chunk.is_last)) {
+        throw new Error("le pair n'a pas envoyé le morceau");
+      }
+      yield chunk.data;
+      isLast = chunk.is_last;
+    }
   }
 
   // Prévient l'application, seulement si quelque chose a changé.
@@ -218,7 +275,7 @@ async function startNetwork({ name, getTracks, onPeersChanged, serviceTag = '_p2
     }
   }
 
-  return { id: node.peerId.toString(), stop: stop };
+  return { id: node.peerId.toString(), download: download, stop: stop };
 }
 
 module.exports = { startNetwork, trackToSong, songToTrack, Request, Response };

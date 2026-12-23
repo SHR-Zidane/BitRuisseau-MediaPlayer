@@ -9,8 +9,30 @@ const { pathToFileURL } = require('url');
 const { loadConfig, saveConfig } = require('./config');
 const { scanFolders } = require('./library');
 const { startNetwork } = require('./network');
+const { hashFile, saveTrack } = require('./transfer');
 
 let sharedTracks = []; // morceaux trouvés au dernier scan : c'est le catalogue montré aux autres pairs
+let network = null;    // le réseau, une fois démarré
+let lastScan = Promise.resolve(); // les scans se suivent : le plus récent a toujours le dernier mot
+const knownHashes = new Map();    // empreintes déjà calculées : fichier -> empreinte
+
+// Calcule en arrière-plan l'empreinte des morceaux partagés, sans retarder l'affichage de la bibliothèque.
+async function addHashes(tracks) {
+  for (const track of tracks) {
+    if (tracks !== sharedTracks) {
+      return; // un nouveau scan a remplacé cette liste
+    }
+    try {
+      const key = track.path + '|' + track.size + '|' + fs.statSync(track.path).mtimeMs;
+      if (!knownHashes.has(key)) {
+        knownHashes.set(key, await hashFile(track.path));
+      }
+      track.hash = knownHashes.get(key);
+    } catch (error) {
+      // Fichier illisible ou supprimé entre-temps : il reste sans empreinte.
+    }
+  }
+}
 
 // Le fichier de configuration est rangé dans le dossier de données de l'application,
 // propre à chaque utilisateur (AppData sous Windows).
@@ -40,17 +62,22 @@ ipcMain.handle('save-folders', (event, folders) => {
   saveConfig(getConfigPath(), folders);
 });
 
-ipcMain.handle('scan-folders', async (event, folders) => {
-  const result = await scanFolders(folders);
-  sharedTracks = result.tracks;
-  return result;
+ipcMain.handle('scan-folders', (event, folders) => {
+  const scan = lastScan.then(async () => {
+    const result = await scanFolders(folders);
+    sharedTracks = result.tracks;
+    addHashes(sharedTracks);
+    return result;
+  });
+  lastScan = scan.catch(() => {}); // un scan raté ne bloque pas les suivants
+  return scan;
 });
 
 // Rejoint le réseau. La page le demande seulement une fois l'application configurée :
 // rien n'est partagé pendant l'écran de bienvenue. Retourne notre nom et notre identifiant.
 ipcMain.handle('start-network', async (event) => {
   const name = os.hostname().replace(/\.local$/, '');
-  const network = await startNetwork({
+  network = await startNetwork({
     name: name,
     getTracks: () => sharedTracks,
     onPeersChanged: (peers) => {
@@ -60,6 +87,20 @@ ipcMain.handle('start-network', async (event) => {
     },
   });
   return { name: name, id: network.id };
+});
+
+// Importe un morceau d'un pair dans le premier dossier de musique disponible.
+// importId est choisi par la page : il lui permet de savoir à quelle ligne correspond la progression.
+ipcMain.handle('import-track', async (event, importId, peerId, track) => {
+  const folder = loadConfig(getConfigPath()).folders.find((path) => fs.existsSync(path));
+  if (!folder) {
+    throw new Error('aucun dossier de musique disponible');
+  }
+  await saveTrack(track, network.download(peerId, track), folder, (percent) => {
+    if (!event.sender.isDestroyed()) {
+      event.sender.send('import-progress', importId, percent);
+    }
+  });
 });
 
 // Prépare la lecture d'un morceau : vérifie que le fichier existe toujours et retourne

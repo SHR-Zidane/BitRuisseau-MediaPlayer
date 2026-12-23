@@ -11,5 +11,7 @@ contextBridge.exposeInMainWorld('api', {
   pickFolder: () => ipcRenderer.invoke('pick-folder'),
   startNetwork: () => ipcRenderer.invoke('start-network'),
   onPeersChanged: (callback) => ipcRenderer.on('peers-changed', (event, peers) => callback(peers)),
+  importTrack: (importId, peerId, track) => ipcRenderer.invoke('import-track', importId, peerId, track),
+  onImportProgress: (callback) => ipcRenderer.on('import-progress', (event, importId, percent) => callback(importId, percent)),
   quit: () => ipcRenderer.invoke('quit'),
 });

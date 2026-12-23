@@ -78,4 +78,4 @@ async function scanFolders(folders) {
   return result;
 }
 
-module.exports = { scanFolders };
+module.exports = { scanFolders, AUDIO_EXTENSIONS };

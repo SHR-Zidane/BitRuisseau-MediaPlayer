@@ -99,3 +99,8 @@ th.number { font: 11px Consolas, Menlo, monospace; }
 #peer-list .row.current { background: #edede8; }
 #peer-table th { cursor: default; }
 #peer-table.disabled { opacity: .4; }
+#peer-table progress { width: 90px; height: 8px; margin-right: 8px; appearance: none; border: 1px solid #161616; }
+#peer-table progress::-webkit-progress-bar { background: #fff; }
+#peer-table progress::-webkit-progress-value { background: #161616; }
+.link { border: 0; background: none; font: inherit; text-decoration: underline; cursor: pointer; }
+.link:disabled { cursor: default; }

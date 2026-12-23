@@ -18,7 +18,7 @@ async function waitFor(condition, timeout) {
 
 test('trackToSong ne partage pas le chemin du fichier', () => {
   assert.deepStrictEqual(trackToSong(TRACK), {
-    title: 'Alpha', artist: 'Zoe', length_secs: 30, file_name: 'a.mp3', size_bytes: 1000,
+    hash: '', title: 'Alpha', artist: 'Zoe', length_secs: 30, file_name: 'a.mp3', size_bytes: 1000,
   });
 });
 
@@ -32,7 +32,7 @@ test('les messages ont le format Protobuf attendu par les autres applications', 
 
 test('songToTrack remplace les informations manquantes', () => {
   assert.deepStrictEqual(songToTrack({ file_name: 'a.mp3' }), {
-    title: 'a.mp3', artist: 'Artiste inconnu', duration: 0, size: 0,
+    title: 'a.mp3', artist: 'Artiste inconnu', duration: 0, size: 0, fileName: 'a.mp3', hash: '',
   });
 });
 
@@ -47,7 +47,7 @@ test('deux pairs se découvrent, échangent leur catalogue, puis le départ est 
     await waitFor(() => seenByA.length === 1, 10000);
     assert.strictEqual(seenByA[0].name, 'B');
     assert.strictEqual(seenByA[0].id, b.id);
-    assert.deepStrictEqual(seenByA[0].tracks, [{ title: 'Alpha', artist: 'Zoe', duration: 30, size: 1000 }]);
+    assert.deepStrictEqual(seenByA[0].tracks, [{ title: 'Alpha', artist: 'Zoe', duration: 30, size: 1000, fileName: 'a.mp3', hash: '' }]);
 
     tracksOfB = [TRACK, { ...TRACK, title: 'Beta' }];
     await waitFor(() => seenByA[0].tracks.length === 2, 10000);
