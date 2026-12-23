@@ -90,10 +90,11 @@ function sameNetworkFirst(localAddress) {
 // - name           : nom affiché chez les autres
 // - getTracks      : fonction qui retourne les morceaux à partager
 // - onPeersChanged : fonction appelée avec la liste des pairs [{ id, name, tracks }] quand elle change
+// - privateKey     : clé qui fixe notre identifiant (sans elle, un identifiant temporaire est créé)
 // - serviceTag     : nom de l'annonce mDNS (les tests en utilisent un autre pour rester isolés)
 // Retourne { id, download, stop } : notre identifiant sur le réseau, une fonction qui télécharge
 // un morceau et une fonction qui arrête le réseau.
-async function startNetwork({ name, getTracks, onPeersChanged, serviceTag = '_p2p._udp.local' }) {
+async function startNetwork({ name, getTracks, onPeersChanged, privateKey, serviceTag = '_p2p._udp.local' }) {
   // Ces bibliothèques sont des modules ES : on les charge avec import() et non require().
   const { createLibp2p } = await import('libp2p');
   const { quic } = await import('@chainsafe/libp2p-quic');
@@ -116,6 +117,7 @@ async function startNetwork({ name, getTracks, onPeersChanged, serviceTag = '_p2
   const createDiscovery = mdns({ interval: DISCOVERY_DELAY, serviceTag: serviceTag });
   let discovery = null;
   const node = await createLibp2p({
+    privateKey: privateKey,
     addresses: addresses,
     connectionManager: localAddress ? { addressSorter: sameNetworkFirst(localAddress) } : {},
     transports: [quic()],

@@ -10,6 +10,7 @@ const { loadConfig, saveConfig } = require('./config');
 const { scanFolders } = require('./library');
 const { startNetwork } = require('./network');
 const { hashFile, saveTrack } = require('./transfer');
+const { loadPrivateKey } = require('./identity');
 
 let sharedTracks = []; // morceaux trouvés au dernier scan : c'est le catalogue montré aux autres pairs
 let network = null;    // le réseau, une fois démarré
@@ -79,6 +80,7 @@ ipcMain.handle('start-network', async (event) => {
   const name = os.hostname().replace(/\.local$/, '');
   network = await startNetwork({
     name: name,
+    privateKey: await loadPrivateKey(path.join(app.getPath('userData'), 'identity.key')),
     getTracks: () => sharedTracks,
     onPeersChanged: (peers) => {
       if (!event.sender.isDestroyed()) {
