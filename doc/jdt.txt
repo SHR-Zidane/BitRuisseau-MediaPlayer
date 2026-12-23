@@ -39,3 +39,12 @@ Durée (min)	Tâche
 20 Implémentation du lecteur 
 10 Création d'autres maquettes
 10 rédaction jdt
+-- Mercredi 23 Décembre 2026 -- Total: 170min
+15 Correction de la bibliothèque : plus de doublons avec des dossiers imbriqués, un lien cassé ne bloque plus le scan
+75 US 5 et 6 : voir les autres pairs du réseau et consulter leur catalogue
+15 Recherche, avec l'aide de l'IA, de la raison pour laquelle je ne voyais personne sur le réseau : Electron bloqué par le pare-feu Windows et découverte (mDNS) envoyée sur la carte virtuelle VMware
+15 Correction avec l'IA : utilisation de la bonne carte réseau et correction du nom du protocole (/bitruisseau/1.0.0)
+20 Passage des messages de CBOR à Protobuf avec le fichier music.proto du groupe, à l'aide de l'IA. Test réussi avec les applications des autres groupes, commit et push
+20 US 7 réalisée à l'aide de l'IA : import d'un morceau d'un pair par blocs avec progression et vérification du fichier, et envoi de mes morceaux aux autres. Tests unitaires et import réel réussis
+5 Identifiant fixe à l'aide de l'IA : la clé est enregistrée et réutilisée à chaque lancement, commit et push
+5 Mise à jour du jdt
