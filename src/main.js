@@ -3,10 +3,14 @@
 
 const { app, BrowserWindow, dialog, ipcMain } = require('electron');
 const fs = require('fs');
+const os = require('os');
 const path = require('path');
 const { pathToFileURL } = require('url');
 const { loadConfig, saveConfig } = require('./config');
 const { scanFolders } = require('./library');
+const { startNetwork } = require('./network');
+
+let sharedTracks = []; // morceaux trouvés au dernier scan : c'est le catalogue montré aux autres pairs
 
 // Le fichier de configuration est rangé dans le dossier de données de l'application,
 // propre à chaque utilisateur (AppData sous Windows).
@@ -36,8 +40,26 @@ ipcMain.handle('save-folders', (event, folders) => {
   saveConfig(getConfigPath(), folders);
 });
 
-ipcMain.handle('scan-folders', (event, folders) => {
-  return scanFolders(folders);
+ipcMain.handle('scan-folders', async (event, folders) => {
+  const result = await scanFolders(folders);
+  sharedTracks = result.tracks;
+  return result;
+});
+
+// Rejoint le réseau. La page le demande seulement une fois l'application configurée :
+// rien n'est partagé pendant l'écran de bienvenue. Retourne notre nom et notre identifiant.
+ipcMain.handle('start-network', async (event) => {
+  const name = os.hostname().replace(/\.local$/, '');
+  const network = await startNetwork({
+    name: name,
+    getTracks: () => sharedTracks,
+    onPeersChanged: (peers) => {
+      if (!event.sender.isDestroyed()) {
+        event.sender.send('peers-changed', peers);
+      }
+    },
+  });
+  return { name: name, id: network.id };
 });
 
 // Prépare la lecture d'un morceau : vérifie que le fichier existe toujours et retourne

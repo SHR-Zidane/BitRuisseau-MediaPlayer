@@ -11,6 +11,8 @@ const state = {
   firstSetup: false,  // true tant que l'écran de bienvenue n'est pas validé
   queue: [],          // file d'écoute : les morceaux de la bibliothèque, dans l'ordre affiché au double-clic
   queueIndex: -1,     // position du morceau en cours dans la file d'écoute (-1 = aucun)
+  peers: [],          // pairs en ligne : { id, name, tracks }
+  viewedPeer: null,   // pair dont on consulte les morceaux (gardé même s'il se déconnecte)
   isSeeking: false,   // true pendant que l'utilisateur déplace le curseur de progression
 };
 
@@ -36,7 +38,7 @@ function createElement(tag, text, className) {
 
 // --- Navigation entre les écrans ---
 
-// Affiche un seul écran : 'welcome', 'error', 'library', 'player' ou 'settings'.
+// Affiche un seul écran : 'welcome', 'error', 'library', 'player', 'peers' ou 'settings'.
 function showView(name) {
   for (const view of document.querySelectorAll('main')) {
     view.hidden = view.id !== 'view-' + name;
@@ -297,6 +299,85 @@ function playPrevious() {
   }
 }
 
+// --- Pairs ---
+
+// Remplit la liste des pairs en ligne et le compteur en haut à droite.
+function renderPeerList() {
+  document.getElementById('peer-count').textContent = formatPeerCount(state.peers.length);
+  document.getElementById('peers-empty').hidden = state.peers.length > 0;
+
+  const container = document.getElementById('peer-list');
+  container.hidden = state.peers.length === 0;
+  container.replaceChildren();
+  for (const peer of state.peers) {
+    const row = createElement('div', '', 'row');
+    if (state.viewedPeer && peer.id === state.viewedPeer.id) {
+      row.classList.add('current');
+    }
+    row.append(createElement('b', peer.name));
+    row.append(createElement('span', peer.tracks.length + ' morceaux', 'mono'));
+    row.addEventListener('click', () => {
+      state.viewedPeer = peer;
+      renderPeers();
+    });
+    container.append(row);
+  }
+}
+
+// Affiche les morceaux du pair choisi. S'il est parti, le tableau est grisé.
+function renderPeerCatalogue() {
+  const peer = state.viewedPeer;
+  document.getElementById('peer-hint').hidden = peer !== null;
+  document.getElementById('peer-catalogue').hidden = peer === null;
+  if (peer === null) {
+    return;
+  }
+
+  document.getElementById('peer-name').textContent = peer.name;
+  const body = document.getElementById('peer-body');
+  body.replaceChildren();
+  for (const track of peer.tracks) {
+    const row = document.createElement('tr');
+    row.append(createElement('td', track.title));
+    row.append(createElement('td', track.artist));
+    row.append(createElement('td', formatDuration(track.duration), 'number'));
+    row.append(createElement('td', formatSize(track.size), 'number'));
+    body.append(row);
+  }
+
+  const isOnline = state.peers.some((other) => other.id === peer.id);
+  document.getElementById('peer-table').classList.toggle('disabled', !isOnline);
+  const message = document.getElementById('peer-gone');
+  message.textContent = peer.name + " s'est déconnecté·e. Ses morceaux ne sont plus disponibles.";
+  message.hidden = isOnline;
+}
+
+function renderPeers() {
+  renderPeerList();
+  renderPeerCatalogue();
+}
+
+// Appelée par le processus principal à chaque arrivée, départ ou changement de catalogue.
+function updatePeers(peers) {
+  state.peers = peers;
+  if (state.viewedPeer) {
+    state.viewedPeer = peers.find((peer) => peer.id === state.viewedPeer.id) || state.viewedPeer;
+  }
+  renderPeers();
+}
+
+// Rejoint le réseau. En cas d'échec, le reste de l'application continue de fonctionner.
+async function joinNetwork() {
+  try {
+    const me = await window.api.startNetwork();
+    document.getElementById('my-name').textContent = me.name;
+    document.getElementById('my-id').textContent = me.id;
+    document.getElementById('my-identity').hidden = false;
+  } catch (error) {
+    document.getElementById('peers-empty').textContent = 'Réseau indisponible : ' + error.message;
+  }
+}
+
 // Relit les dossiers sur le disque puis met à jour tous les écrans.
 async function refresh() {
   const result = await window.api.scanFolders(state.folders);
@@ -369,6 +450,7 @@ async function init() {
     state.folders = startup.folders;
     await refresh();
     showView('library');
+    joinNetwork();
   }
 }
 
@@ -386,6 +468,7 @@ document.getElementById('start').addEventListener('click', async () => {
   await window.api.saveFolders(state.folders);
   state.firstSetup = false;
   showView('library');
+  joinNetwork();
 });
 
 // Lecteur : boutons et curseurs
@@ -431,5 +514,7 @@ document.getElementById('quit').addEventListener('click', () => window.api.quit(
 for (const id of ['player-play', 'player-previous', 'player-next']) {
   document.getElementById(id).disabled = true; // rien à lire tant qu'aucun morceau n'est choisi
 }
+window.api.onPeersChanged(updatePeers);
 renderQueue();
+renderPeers();
 init();

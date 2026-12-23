@@ -13,7 +13,9 @@
     <nav id="nav" hidden>
       <button class="tab" data-view="library">Bibliothèque</button>
       <button class="tab" data-view="player">Lecteur</button>
+      <button class="tab" data-view="peers">Pairs</button>
       <button class="tab" data-view="settings">Paramètres</button>
+      <span id="peer-count">0 pair</span>
     </nav>
   </header>
 
@@ -103,6 +105,37 @@
 
     <!-- Le son est joué par cette balise ; elle n'est pas affichée. -->
     <audio id="audio"></audio>
+  </main>
+
+  <!-- Pairs -->
+  <main id="view-peers" class="box" hidden>
+    <div class="peers-left">
+      <span class="mono">Pairs en ligne</span>
+      <div id="peer-list" class="box list"></div>
+      <p id="peers-empty" class="note">Aucun pair disponible pour l'instant. La liste se mettra à jour automatiquement.</p>
+      <div id="my-identity" hidden>
+        <span class="mono">Mon identifiant</span>
+        <div><b id="my-name"></b></div>
+        <div id="my-id" class="path"></div>
+      </div>
+    </div>
+    <div class="peers-right">
+      <p id="peer-hint" class="sub">Cliquez sur un pair pour voir ses morceaux.</p>
+      <div id="peer-catalogue" hidden>
+        <span class="mono">Morceaux partagés par</span>
+        <h1 id="peer-name"></h1>
+        <div class="box list">
+          <table id="peer-table">
+            <thead><tr>
+              <th class="mono">Titre</th><th class="mono">Artiste</th>
+              <th class="mono number">Durée</th><th class="mono number">Taille</th>
+            </tr></thead>
+            <tbody id="peer-body"></tbody>
+          </table>
+        </div>
+        <p id="peer-gone" class="note" hidden></p>
+      </div>
+    </div>
   </main>
 
   <!-- Paramètres -->

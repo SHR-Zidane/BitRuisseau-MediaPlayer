@@ -9,5 +9,7 @@ contextBridge.exposeInMainWorld('api', {
   scanFolders: (folders) => ipcRenderer.invoke('scan-folders', folders),
   getTrackSource: (filePath) => ipcRenderer.invoke('get-track-source', filePath),
   pickFolder: () => ipcRenderer.invoke('pick-folder'),
+  startNetwork: () => ipcRenderer.invoke('start-network'),
+  onPeersChanged: (callback) => ipcRenderer.on('peers-changed', (event, peers) => callback(peers)),
   quit: () => ipcRenderer.invoke('quit'),
 });

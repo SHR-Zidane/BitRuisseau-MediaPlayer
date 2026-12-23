@@ -86,3 +86,16 @@ th.number { font: 11px Consolas, Menlo, monospace; }
 .queue .row.current { background: #edede8; }
 .queue .row .number { margin-left: auto; }
 .queue .artist { color: #6b6b63; font-size: 12px; }
+
+/* --- Pairs --- */
+
+#peer-count { margin-left: 14px; font-size: 13px; }
+#view-peers { display: flex; min-height: 440px; }
+.peers-left { width: 36%; padding: 24px; border-right: 1px solid #161616; }
+.peers-right { flex: 1; min-width: 0; padding: 24px; }
+#my-identity { margin-top: 24px; }
+#my-id { overflow-wrap: anywhere; user-select: text; }
+#peer-list .row { cursor: pointer; }
+#peer-list .row.current { background: #edede8; }
+#peer-table th { cursor: default; }
+#peer-table.disabled { opacity: .4; }

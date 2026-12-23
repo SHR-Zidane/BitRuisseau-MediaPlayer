@@ -5,7 +5,7 @@ const test = require('node:test');
 const assert = require('node:assert');
 const {
   formatDuration, formatSize, sortTracks,
-  fileNameFromPath, nextIndex, previousIndex, playbackErrorMessage,
+  fileNameFromPath, nextIndex, previousIndex, formatPeerCount, playbackErrorMessage,
 } = require('../src/renderer/helpers');
 
 test('formatDuration affiche les minutes et les secondes sur deux chiffres', () => {
@@ -54,6 +54,12 @@ test('nextIndex retourne le morceau suivant, ou -1 à la fin de la file', () => 
 test('previousIndex retourne le morceau précédent, ou -1 au début de la file', () => {
   assert.strictEqual(previousIndex(2), 1);
   assert.strictEqual(previousIndex(0), -1);
+});
+
+test('formatPeerCount accorde le mot "pair"', () => {
+  assert.strictEqual(formatPeerCount(0), '0 pair');
+  assert.strictEqual(formatPeerCount(1), '1 pair');
+  assert.strictEqual(formatPeerCount(3), '3 pairs');
 });
 
 test('playbackErrorMessage indique la cause puis le nom du fichier', () => {

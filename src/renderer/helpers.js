@@ -52,6 +52,11 @@ function previousIndex(index) {
   return -1;
 }
 
+// Texte du compteur de pairs. Exemples : "0 pair", "1 pair", "3 pairs"
+function formatPeerCount(count) {
+  return count + (count > 1 ? ' pairs' : ' pair');
+}
+
 // Message affiché quand un morceau ne peut pas être lu.
 // reason vaut 'missing' (fichier introuvable) ou 'unsupported' (fichier corrompu ou format non supporté).
 function playbackErrorMessage(reason, filePath) {
@@ -67,6 +72,6 @@ function playbackErrorMessage(reason, filePath) {
 if (typeof module !== 'undefined') {
   module.exports = {
     formatDuration, formatSize, sortTracks,
-    fileNameFromPath, nextIndex, previousIndex, playbackErrorMessage,
+    fileNameFromPath, nextIndex, previousIndex, formatPeerCount, playbackErrorMessage,
   };
 }
