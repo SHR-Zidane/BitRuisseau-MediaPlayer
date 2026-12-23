@@ -37,17 +37,18 @@ async function readTrack(filePath) {
     artist: 'Artiste inconnu',
     year: null,
     duration: 0, // en secondes
-    size: fs.statSync(filePath).size, // en octets
+    size: 0, // en octets
   };
 
   try {
+    track.size = fs.statSync(filePath).size;
     const metadata = await musicMetadata.parseFile(filePath);
     track.title = metadata.common.title || track.title;
     track.artist = metadata.common.artist || track.artist;
     track.year = metadata.common.year || null;
     track.duration = metadata.format.duration || 0;
   } catch (error) {
-    // Fichier corrompu ou format non reconnu : il reste listé avec les valeurs par défaut.
+    // Fichier inaccessible, corrompu ou format non reconnu : il reste listé avec les valeurs par défaut.
   }
   return track;
 }
@@ -57,6 +58,7 @@ async function readTrack(filePath) {
 // - tracks  : la liste de tous les morceaux trouvés
 async function scanFolders(folders) {
   const result = { folders: [], tracks: [] };
+  const seen = new Set(); // fichiers déjà listés, pour éviter les doublons si un dossier en contient un autre
 
   for (const folder of folders) {
     if (!fs.existsSync(folder)) {
@@ -66,7 +68,10 @@ async function scanFolders(folders) {
 
     const files = findAudioFiles(folder);
     for (const file of files) {
-      result.tracks.push(await readTrack(file));
+      if (!seen.has(file)) {
+        seen.add(file);
+        result.tracks.push(await readTrack(file));
+      }
     }
     result.folders.push({ path: folder, exists: true, count: files.length });
   }
