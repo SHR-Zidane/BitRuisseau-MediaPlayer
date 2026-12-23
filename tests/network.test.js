@@ -3,7 +3,7 @@
 
 const test = require('node:test');
 const assert = require('node:assert');
-const { startNetwork, trackToSong, songToTrack } = require('../src/network');
+const { startNetwork, trackToSong, songToTrack, Request, Response } = require('../src/network');
 
 const TRACK = { path: '/Users/moi/Musique/a.mp3', title: 'Alpha', artist: 'Zoe', year: 2019, duration: 30.4, size: 1000 };
 
@@ -18,8 +18,16 @@ async function waitFor(condition, timeout) {
 
 test('trackToSong ne partage pas le chemin du fichier', () => {
   assert.deepStrictEqual(trackToSong(TRACK), {
-    title: 'Alpha', artist: 'Zoe', length_secs: 30, size_bytes: 1000,
+    title: 'Alpha', artist: 'Zoe', length_secs: 30, file_name: 'a.mp3', size_bytes: 1000,
   });
+});
+
+test('les messages ont le format Protobuf attendu par les autres applications', () => {
+  // Octets reçus d'une autre application du groupe pour une recherche vide.
+  assert.strictEqual(Buffer.from(Request.encode({ search_request: {} }).finish()).toString('hex'), '0a00');
+  // SearchResponse : songs = 1 (dont title = 2), name = 2.
+  const bytes = Response.encode({ search_response: { name: 'B', songs: [{ title: 'A' }] } }).finish();
+  assert.strictEqual(Buffer.from(bytes).toString('hex'), '0a080a03120141120142');
 });
 
 test('songToTrack remplace les informations manquantes', () => {
